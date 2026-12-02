@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Secret Challenge</title>
+<style>
+:root{color-scheme:dark;--bg:#09070f;--panel:#171222;--purple:#a78bfa;--muted:#b9aecb;--line:#342747}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#26163b 0,#100b19 45%,#08070d 100%);color:#f7f1ff;font-family:Georgia,serif;display:grid;place-items:center;padding:24px}
+main{width:min(100%,620px);background:rgba(20,15,29,.94);border:1px solid var(--line);border-radius:24px;padding:clamp(22px,5vw,42px);box-shadow:0 24px 80px #0009}
+.kicker{text-align:center;color:var(--purple);letter-spacing:.24em;font:600 11px Arial,sans-serif}
+h1{text-align:center;font-size:clamp(30px,7vw,46px);margin:12px 0 8px;letter-spacing:.05em}
+.intro{text-align:center;color:var(--muted);line-height:1.6;margin:0 auto 28px;max-width:440px}
+.progress-row{display:flex;justify-content:space-between;color:var(--muted);font:12px Arial,sans-serif;margin-bottom:9px}
+.track{height:6px;background:#30243c;border-radius:20px;overflow:hidden;margin-bottom:30px}
+#bar{height:100%;width:0;background:linear-gradient(90deg,#7650a8,var(--purple));transition:width .3s}
+h2{font-size:23px;margin:0 0 12px}
+#question{font-size:18px;line-height:1.55;margin-bottom:22px}
+label{display:block;color:var(--muted);font:12px Arial,sans-serif;letter-spacing:.1em;margin-bottom:9px}
+input{width:100%;padding:15px 16px;border:1px solid #55416c;border-radius:12px;background:#0d0a13;color:white;font-size:16px;outline:none}
+input:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a78bfa22}
+button{width:100%;margin-top:14px;padding:15px;border:0;border-radius:12px;background:var(--purple);color:#160e20;font-weight:700;letter-spacing:.12em;cursor:pointer}
+button:hover{filter:brightness(1.08)}button:disabled{opacity:.5;cursor:not-allowed}
+#feedback{min-height:26px;margin:15px 0 0;text-align:center;font:14px Arial,sans-serif;color:var(--muted)}
+#feedback.good{color:#a7e6bd}#feedback.bad{color:#ffabb8}
+.small{text-align:center;color:#81758f;font:11px Arial,sans-serif;margin-top:24px}
+.hidden{display:none}
+#finish{text-align:center}#finish p{color:var(--muted);line-height:1.7}
+@media(max-width:420px){body{padding:12px}main{padding:24px 19px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">A LITTLE GAME JUST FOR YOU</div>
+  <h1>THE SECRET CHALLENGE</h1>
+  <p class="intro">Five questions. Five little secrets. Solve them all to unlock your surprise.</p>
+  <section id="game">
+    <div class="progress-row"><span id="level">LEVEL 01 / 05</span><span id="percent">0% COMPLETE</span></div>
+    <div class="track"><div id="bar"></div></div>
+    <h2 id="heading">Your first clue</h2>
+    <div id="question"></div>
+    <label for="answer">YOUR ANSWER</label>
+    <input id="answer" type="text" placeholder="Type your answer here..." autocomplete="off">
+    <button id="submit">SUBMIT ANSWER</button>
+    <p id="feedback" aria-live="polite"></p>
+    <div class="small">A wrong answer? Take another guess. ♡</div>
+  </section>
+  <section id="finish" class="hidden">
+    <div class="kicker">ALL LEVELS UNLOCKED</div>
+    <h2>You did it. ♡</h2>
+    <p>You solved every question. Your secret surprise is waiting for you.</p>
+    <p id="finalMessage"></p>
+  </section>
+</main>
+<script>
+// EDIT HERE: Replace the sample questions and answers.
+// Add alternative spellings to the "answers" array.
+// Answers are checked without case, extra spaces or accents.
+const challenges = [
+ {title:"A little memory", question:"Question 1: Replace this with your first question.", answers:["answer one","alternative spelling"]},
+ {title:"The next clue", question:"Question 2: Replace this with your second question.", answers:["answer two","another accepted version"]},
+ {title:"A song for us", question:"Question 3: Replace this with your third question.", answers:["answer three"]},
+ {title:"One more secret", question:"Question 4: Replace this with your fourth question.", answers:["answer four","answer 4"]},
+ {title:"The final clue", question:"Question 5: Replace this with your fifth question.", answers:["answer five"]}
+];
+const normalize = s => s.toLocaleLowerCase("de").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[ß]/g,"ss").replace(/[^\p{L}\p{N}]/gu,"");
+let current=0;
+const $=id=>document.getElementById(id);
+function render(){
+ const c=challenges[current];
+ $("level").textContent=`LEVEL ${String(current+1).padStart(2,"0")} / 05`;
+ $("percent").textContent=`${Math.round(current/5*100)}% COMPLETE`;
+ $("bar").style.width=`${current/5*100}%`;
+ $("heading").textContent=c.title;
+ $("question").textContent=c.question;
+ $("answer").value="";
+ $("feedback").textContent="";
+ $("feedback").className="";
+ $("answer").focus();
+}
+function submit(){
+ const typed=normalize($("answer").value);
+ if(!typed){$("feedback").textContent="Please enter an answer first.";$("feedback").className="bad";return;}
+ const accepted=challenges[current].answers.some(a=>normalize(a)===typed);
+ if(!accepted){$("feedback").textContent="Not quite… try again!";$("feedback").className="bad";return;}
+ current++;
+ if(current===challenges.length){
+  $("game").classList.add("hidden");$("finish").classList.remove("hidden");$("bar").style.width="100%";$("percent").textContent="100% COMPLETE";
+ }else{
+  $("feedback").textContent="Correct! The next level is unlocked. ♡";$("feedback").className="good";
+  setTimeout(render,700);
+ }
+}
+$("submit").addEventListener("click",submit);
+$("answer").addEventListener("keydown",e=>{if(e.key==="Enter")submit();});
+render();
+</script>
+</body>
+</html>
